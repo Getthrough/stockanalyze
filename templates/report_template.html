@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ date }} A股每日复盘报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .market-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .market-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .market-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .market-card .value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .market-card .change {
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .green {
+            color: #4CAF50;
+        }
+
+        .red {
+            color: #f44336;
+        }
+
+        .blue {
+            color: #2196F3;
+        }
+
+        .gray {
+            color: #9E9E9E;
+        }
+
+        .risk-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .risk-warning h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .risk-warning ul {
+            margin-left: 20px;
+        }
+
+        .risk-warning li {
+            color: #856404;
+            margin: 5px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .stock-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stock-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stock-code {
+            color: #666;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+
+        .stock-sector {
+            background: #e0e0e0;
+            color: #666;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+
+        .stock-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .info-item {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .info-item .label {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .info-item .value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .badge-green {
+            background: #4CAF50;
+        }
+
+        .badge-red {
+            background: #f44336;
+        }
+
+        .badge-blue {
+            background: #2196F3;
+        }
+
+        .badge-gray {
+            background: #9E9E9E;
+        }
+
+        .analysis-section {
+            margin: 15px 0;
+        }
+
+        .analysis-section h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .analysis-section p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .risk-points {
+            background: #fff3f0;
+            border-left: 4px solid #f44336;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .risk-points ul {
+            margin-left: 20px;
+        }
+
+        .risk-points li {
+            color: #d32f2f;
+            margin: 5px 0;
+        }
+
+        .education {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .education h4 {
+            color: #1976D2;
+            margin-bottom: 8px;
+        }
+
+        .education p {
+            color: #1976D2;
+            line-height: 1.6;
+        }
+
+        .score-bar {
+            margin: 10px 0;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .score-label {
+            width: 80px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .score-track {
+            flex: 1;
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .score-value {
+            width: 40px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .policy-list {
+            list-style: none;
+        }
+
+        .policy-list li {
+            padding: 12px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+        }
+
+        .policy-list li .title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .policy-list li .meta {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 0.9em;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .stock-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ date }} A股每日复盘报告</h1>
+            <p class="subtitle">技术分析 + 政策融合，帮助您在A股获利</p>
+        </div>
+
+        <div class="content">
+            <!-- 市场概况 -->
+            <div class="section">
+                <h2>一、市场概况</h2>
+                <div class="market-overview">
+                    <div class="market-card">
+                        <h3>上证指数</h3>
+                        <div class="value">{{ "%.2f"|format(market.sh_close) }}</div>
+                        <div class="change {% if market.sh_change > 0 %}green{% elif market.sh_change < 0 %}red{% else %}gray{% endif %}">
+                            {{ "%+.2f"|format(market.sh_change) }}%
+                        </div>
+                    </div>
+                    <div class="market-card">
+                        <h3>深证成指</h3>
+                        <div class="value">{{ "%.2f"|format(market.sz_close) }}</div>
+                        <div class="change {% if market.sz_change > 0 %}green{% elif market.sz_change < 0 %}red{% else %}gray{% endif %}">
+                            {{ "%+.2f"|format(market.sz_change) }}%
+                        </div>
+                    </div>
+                    <div class="market-card">
+                        <h3>市场情绪</h3>
+                        <div class="value {% if market.sentiment == 'bullish' %}green{% elif market.sentiment == 'bearish' %}red{% else %}gray{% endif %}">
+                            {{ market.sentiment_desc }}
+                        </div>
+                    </div>
+                    <div class="market-card">
+                        <h3>风险等级</h3>
+                        <div class="value {% if market.risk_level == 'low' %}green{% elif market.risk_level == 'high' %}red{% else %}blue{% endif %}">
+                            {{ market.risk_desc }}
+                        </div>
+                    </div>
+                    <div class="market-card">
+                        <h3>建议仓位</h3>
+                        <div class="value">{{ "%.0f"|format(market.suggested_position * 100) }}%</div>
+                    </div>
+                </div>
+
+                {% if market.main_risks %}
+                <div class="risk-warning">
+                    <h3>⚠️ 风险提示</h3>
+                    <ul>
+                        {% for risk in market.main_risks %}
+                        <li>{{ risk }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <h3 style="margin-top: 20px; color: #333;">活跃板块TOP3</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>板块名称</th>
+                            <th>平均涨跌幅</th>
+                            <th>股票数量</th>
+                            <th>活跃度</th>
+                            <th>综合评分</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sector in sectors %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ sector.name }}</td>
+                            <td class="{% if '+' in sector.avg_change %}green{% elif '-' in sector.avg_change %}red{% else %}gray{% endif %}">{{ sector.avg_change }}</td>
+                            <td>{{ sector.count }}</td>
+                            <td>{{ sector.active_ratio }}</td>
+                            <td>{{ sector.total_score }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 个股推荐 -->
+            <div class="section">
+                <h2>二、个股推荐 ({{ stocks|length }}只)</h2>
+                {% if stocks %}
+                    {% for stock in stocks %}
+                    <div class="stock-card">
+                        <div class="stock-header">
+                            <div>
+                                <span class="stock-name">{{ stock.name }}</span>
+                                <span class="stock-code">{{ stock.code }}</span>
+                                <span class="stock-sector">{{ stock.sector }}</span>
+                            </div>
+                            <span class="badge badge-{{ stock.action_color }}">{{ stock.action }}</span>
+                        </div>
+
+                        <div class="stock-info">
+                            <div class="info-item">
+                                <div class="label">收盘价</div>
+                                <div class="value">{{ stock.close }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">涨跌幅</div>
+                                <div class="value {{ stock.change_color }}">{{ stock.change_pct }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">成交额</div>
+                                <div class="value">{{ stock.amount }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="label">综合评分</div>
+                                <div class="value">{{ stock.total_score }}</div>
+                            </div>
+                        </div>
+
+                        <div class="analysis-section">
+                            <h4>推荐理由</h4>
+                            <p>{{ stock.reason }}</p>
+                        </div>
+
+                        <div class="score-bar">
+                            <div class="score-item">
+                                <span class="score-label">趋势</span>
+                                <div class="score-track">
+                                    <div class="score-fill" style="width: {{ stock.scores.trend }}%"></div>
+                                </div>
+                                <span class="score-value">{{ stock.scores.trend }}</span>
+                            </div>
+                            <div class="score-item">
+                                <span class="score-label">动量</span>
+                                <div class="score-track">
+                                    <div class="score-fill" style="width: {{ stock.scores.momentum }}%"></div>
+                                </div>
+                                <span class="score-value">{{ stock.scores.momentum }}</span>
+                            </div>
+                            <div class="score-item">
+                                <span class="score-label">量价</span>
+                                <div class="score-track">
+                                    <div class="score-fill" style="width: {{ stock.scores.volume_price }}%"></div>
+                                </div>
+                                <span class="score-value">{{ stock.scores.volume_price }}</span>
+                            </div>
+                            <div class="score-item">
+                                <span class="score-label">支撑</span>
+                                <div class="score-track">
+                                    <div class="score-fill" style="width: {{ stock.scores.support }}%"></div>
+                                </div>
+                                <span class="score-value">{{ stock.scores.support }}</span>
+                            </div>
+                        </div>
+
+                        {% if stock.risk_points %}
+                        <div class="risk-points">
+                            <h4>⚠️ 风险提示</h4>
+                            <ul>
+                                {% for point in stock.risk_points %}
+                                <li>{{ point }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <div class="education">
+                            <h4>📚 新手必读 - 教学知识点</h4>
+                            <p>{{ stock.education }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: #666; padding: 30px;">今日暂无推荐，建议观望</p>
+                {% endif %}
+            </div>
+
+            <!-- 政策要闻 -->
+            <div class="section">
+                <h2>三、政策要闻</h2>
+                {% if policies %}
+                <ul class="policy-list">
+                    {% for policy in policies %}
+                    <li>
+                        <div class="title">{{ policy.title }}</div>
+                        <div class="meta">来源: {{ policy.source }}{% if policy.sectors %} | 涉及板块: {{ policy.sectors }}{% endif %}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p style="color: #666;">暂无政策要闻</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>报告生成时间: {{ generated_at }}</p>
+            <p style="margin-top: 10px;">⚠️ 风险提示: 本报告仅供参考，不构成投资建议。投资有风险，入市需谨慎。</p>
+        </div>
+    </div>
+</body>
+</html>

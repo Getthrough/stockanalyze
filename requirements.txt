@@ -1,0 +1,23 @@
+# 数据获取
+tushare>=1.2.96
+baostock>=0.8.8
+pandas>=2.0.0
+numpy>=1.24.0
+
+# 爬虫相关
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+
+# 模板引擎
+Jinja2>=3.1.2
+
+# 定时任务
+apscheduler>=3.10.0
+
+# 技术分析
+# ta-lib 已移除 - 所有技术指标已使用 pandas/numpy 纯 Python 实现
+
+# 其他工具
+python-dateutil>=2.8.0
+pytz>=2023.0
